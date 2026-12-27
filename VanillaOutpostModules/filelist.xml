@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentpackage name="Vanilla Outpost Modules" corepackage="false" modversion="0.1.0" gameversion="1.15.41.0">
+  <Dependency identifier="homeandharbor" names="" ids="" SteamAppIds="3714450" isoptional="False" order="Above" />
+  <PurchasableOutpostModules file="%ModDir%/Map/VanillaModulePrefabs.xml" />
+  <Text file="%ModDir%/Texts/English.xml" />
+</contentpackage>
