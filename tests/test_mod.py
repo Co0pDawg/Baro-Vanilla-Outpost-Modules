@@ -39,7 +39,11 @@ MODULES = {
     "husk03": "Husk_G1",
     "husk04": "Husk_G2",
 }
-RESEARCH = {"storage": "outpostessentials", "clown": "leisure", "husk": "leisure"}
+RESEARCH = {
+    "storage": "outpostessentials",
+    "clown": "clowndecoration",
+    "husk": "huskdecoration",
+}
 ENTRIES = list(ET.parse(MOD / "Map/VanillaModulePrefabs.xml").getroot())
 TEXTS = list(ET.parse(MOD / "Texts/English.xml").getroot())
 
@@ -195,3 +199,23 @@ def test_research_and_materials_exist_in_the_game(game: Path) -> None:
     needed_items = {("Item", entry[0].attrib["item"]) for entry in ENTRIES}
     assert needed_research <= research
     assert needed_items <= items
+
+
+@pytest.mark.parametrize(("kind", "faction"), [("clown", "clowns"), ("husk", "huskcult")])
+def test_dlc_grants_the_technology_at_40_reputation(game: Path, kind: str, faction: str) -> None:
+    """Without its event a module could never be unlocked: the technology is not in the tree."""
+    technology = RESEARCH[kind]
+    events = ET.parse(game / DLC / "Content/Events/OutpostOwnerEvents.xml").getroot()
+    granted = events.findall(
+        f".//ScriptedEvent[@identifier='{technology}_unlock']"
+        f"//CheckReputationAction[@identifier='{faction}'][@condition='gte 40']"
+        "//CheckTechnologyAction[@TechnologyIdentifier='dwellerfacilities']"
+        f"//UnlockTechnologyAction[@TechnologyIdentifier='{technology}']"
+    )
+    sets = ET.parse(game / DLC / "Content/Events/EventSets.xml").getroot()
+    started = sets.findall(
+        ".//EventSet[@locationtype='playeroutpost']"
+        f"/ScriptedEvent[@identifier='{technology}_unlock']"
+    )
+    assert len(granted) == 1
+    assert len(started) == 1

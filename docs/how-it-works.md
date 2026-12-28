@@ -37,23 +37,36 @@ copy of a real save.) Renaming a published identifier would lose every module
 that is under construction with it. `MODULES` in `tests/test_mod.py` pins each
 identifier to its file.
 
-## Research
+## Unlocks
 
 An entry can name one technology only (`OutpostBuilder.HasRequiredResearch`).
 
 - Storage: `outpostessentials`, which is unlocked by default.
-- Clown and husk: `leisure`, shown to players as "Leisure Modules". It gates the
-  DLC's own two `misc` modules, the nightclub and the bathhouse.
+- Clown: `clowndecoration`. Husk: `huskdecoration`. The DLC made these two for
+  the clown and husk furniture in its catalogues and uses them for no module of
+  its own.
 
 A category opens as soon as one sold entry in it is researched
 (`OutpostBuilderUI.HasCategoryBeenResearched`). With this mod, Misc is open from
 the start; the clown, husk, nightclub and bathhouse tiles in it stay locked and
 name the technology they need.
 
-The DLC has two hidden technologies for clown and husk furniture in the
-catalogues, `clowndecoration` and `huskdecoration`. An event grants each one at
-40 reputation with that faction. The DLC never uses them for a module, and
-neither does this mod.
+`clowndecoration` and `huskdecoration` are not in the research tree. Only an
+event grants them: `clowndecoration_unlock` and `huskdecoration_unlock` in the
+DLC's `Content/Events/OutpostOwnerEvents.xml`. Each one runs when a level with an
+owned outpost starts, until it has granted its technology:
+
+1. It stops unless the reputation with `clowns` or `huskcult` is 40 or more.
+2. Ten seconds later it stops unless `dwellerfacilities` is researched.
+3. It grants the technology and shows a message about the decoration catalogue.
+
+So reputation that is gained during a visit counts from the next level start.
+The event set that holds both events covers level difficulty 0 to 80
+(`dlcoutpostevents.allowhighintensity` in `Content/Events/EventSets.xml`).
+
+A granted technology stays. The game only takes back technologies that have a
+metadata requirement, or that build on one that has
+(`ResearchManager.ResetMetadataDependentResearch`), and these two have neither.
 
 ## Prices
 

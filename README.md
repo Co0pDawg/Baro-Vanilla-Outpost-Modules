@@ -41,9 +41,24 @@ price of the furniture, rounded to 50.
 ## Unlocking them
 
 The storage modules need the Outpost Essentials technology, which is unlocked
-from the start. The clown and husk modules need Leisure Modules, the
-technology that also unlocks the nightclub and the bathhouse. No reputation
-with the clowns or the husk cult is needed.
+from the start.
+
+The clown and husk modules open with reputation, not with research. They use
+the two unlocks that the DLC already has for the clown and husk furniture in
+the decoration catalogue:
+
+- **Clown modules:** 40 reputation with the Children of the Honkmother.
+- **Husk modules:** 40 reputation with The Church of Husk.
+
+Both also need the Dweller Facilities technology. The game checks this each
+time your outpost loads and shows a message about ten seconds later. The
+message only talks about the decoration catalogue, but the modules open too.
+If you reach 40 while you are in your outpost, leave and come back, or save
+and load.
+
+Until then the build menu says that a module needs "Clown decoration (40+
+reputation)" or "Husk decoration (40+ reputation)". Once the modules are open
+they stay open, even if your reputation drops.
 
 You can build as many of each as you like, up to the game's own limit of 30
 modules in one outpost.
@@ -76,8 +91,8 @@ the save names the base game's own file. This has not been tested in game yet.
 ## What has been tested
 
 Storage Module 3 and Clown Module 5 were built in a campaign with a test
-version of this mod. The other twelve modules, multiplayer and removing the
-mod have not been tested in game yet.
+version of this mod. The other twelve modules, the reputation unlocks,
+multiplayer and removing the mod have not been tested in game yet.
 
 ## Development
 
@@ -99,3 +114,5 @@ How the mod works, and why it is built this way, is in
 
 This mod's files are MIT licensed (see `LICENSE`). The modules themselves
 belong to the base game, are not covered by that licence and are not included.
+
+<sub>🤖 Generated with [Claude Code](https://claude.com/claude-code), built with [Orc-istration](https://github.com/Co0pDawg/Orc-istration) 🧌 in [Orca ADE](https://github.com/stablyai/orca) 🐋</sub>
