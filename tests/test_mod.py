@@ -49,6 +49,23 @@ PREFABS = ET.parse(MOD / "Map/VanillaModulePrefabs.xml").getroot()
 ENTRIES = list(PREFABS)
 TEXTS = ET.parse(MOD / "Texts/English.xml").getroot()
 
+# The DLC's event that opens the clown or the husk modules, whole: README.md states each step.
+UNLOCK = """
+<ScriptedEvent identifier="{technology}_unlock">
+  <CheckDataAction identifier="{technology}_unlocked" condition="eq false"><Success>
+    <CheckReputationAction targettype="faction" identifier="{faction}" condition="gte 40"><Success>
+      <WaitAction time="10" />
+      <CheckTechnologyAction TechnologyIdentifier="dwellerfacilities"><Success>
+        <UnlockTechnologyAction TechnologyIdentifier="{technology}" />
+        <MessageBoxAction
+          Text="EventText.outpostdecorationunlocked.{icon}" IconStyle="{icon}Icon" />
+        <SetDataAction identifier="{technology}_unlocked" value="true" />
+      </Success></CheckTechnologyAction>
+    </Success></CheckReputationAction>
+  </Success></CheckDataAction>
+</ScriptedEvent>
+"""
+
 each_entry = pytest.mark.parametrize("entry", ENTRIES, ids=lambda entry: entry.get("identifier"))
 
 
@@ -65,8 +82,9 @@ def text_of(tag: str) -> str:
 def described(entry: ET.Element) -> tuple[str, str]:
     """Return the contents and the doorways that a module's description states."""
     text = text_of(entry.attrib["description"])
+    kind = key_of(entry)[:-2]
     match = re.fullmatch(
-        r"The base game's (?:storage|clown|husk) module, with (.+)\. Doorways?: ([a-z, ]+)\.", text
+        rf"The base game's {kind} module, with (.+)\. Doorways?: ([a-z, ]+)\.", text
     )
     assert match, f"unexpected description: {text}"
     return match[1], match[2]
@@ -77,12 +95,19 @@ def lowered(element: ET.Element) -> dict[str, str]:
     return {name.lower(): value for name, value in element.attrib.items()}
 
 
+def steps(event: str) -> str:
+    """Return an event's XML in one layout and letter case, to compare only what it does."""
+    return ET.canonicalize(event, strip_text=True).lower()
+
+
 def test_mod_ships_only_its_own_three_files() -> None:
+    """A copy of a game file must not slip into the published mod."""
     files = sorted(path.relative_to(MOD).as_posix() for path in MOD.rglob("*") if path.is_file())
     assert files == ["Map/VanillaModulePrefabs.xml", "Texts/English.xml", "filelist.xml"]
 
 
 def test_filelist_loads_both_files_and_requires_the_dlc_below_it() -> None:
+    """Without the DLC, or below it, the game cannot read the module list."""
     package = ET.parse(MOD / "filelist.xml").getroot()
     versions = {name: package.attrib.pop(name) for name in ("modversion", "gameversion")}
     assert all(re.fullmatch(r"\d+(\.\d+){2,3}", version) for version in versions.values())
@@ -104,6 +129,7 @@ def test_filelist_loads_both_files_and_requires_the_dlc_below_it() -> None:
 
 
 def test_every_module_has_one_entry_with_its_fixed_identifier() -> None:
+    """A changed identifier would lose the modules that are under construction in a save."""
     assert PREFABS.tag == "PurchasableOutpostModules"
     assert [(entry.get("identifier"), entry.get("modulefile")) for entry in ENTRIES] == [
         (f"{PREFIX}_{key}", f"{OUTPOSTS}/{name}.sub") for key, name in MODULES.items()
@@ -112,6 +138,7 @@ def test_every_module_has_one_entry_with_its_fixed_identifier() -> None:
 
 @each_entry
 def test_entry_has_the_agreed_shape(entry: ET.Element) -> None:
+    """Every entry is a one-step Misc module with the lock and the materials of its kind."""
     key = key_of(entry)
     technology, materials = NEEDS[key[:-2]]
     assert entry.tag == "PurchasableOutpostModule"
@@ -145,13 +172,17 @@ def test_prices_follow_the_documented_rule() -> None:
 
 
 def test_texts_are_english_and_exactly_the_ones_the_entries_use() -> None:
+    """Each entry has a description and a name that follows from its identifier."""
     assert TEXTS.get("language") == "English"
     used = [entry.attrib[kind] for entry in ENTRIES for kind in ("name", "description")]
     assert [element.tag for element in TEXTS] == used
     assert all((element.text or "").strip() for element in TEXTS)
+    names = [text_of(entry.attrib["name"]) for entry in ENTRIES]
+    assert names == [f"{key[:-2].title()} Module {int(key[-2:])}" for key in MODULES]
 
 
 def test_readme_table_matches_the_mod() -> None:
+    """The table on the mod's page states what the mod itself states."""
     expected = []
     for entry in ENTRIES:
         contents, doorways = described(entry)
@@ -204,6 +235,7 @@ def test_gameversion_is_the_installed_one(game: Path) -> None:
 def test_module_file_is_the_one_named_and_has_the_stated_doorways(
     game: Path, entry: ET.Element
 ) -> None:
+    """The builder places a module by the doorways in its file, so the texts must state those."""
     file = Path(entry.attrib["modulefile"])
     # Windows ignores letter case and Linux servers do not, so compare with the folder listing.
     assert file.name in os.listdir(game / file.parent)
@@ -218,21 +250,24 @@ def test_module_file_is_the_one_named_and_has_the_stated_doorways(
 def test_dlc_lists_the_same_file_as_misc_and_does_not_sell_it(
     dlc_modules: list[dict[str, str]], entry: ET.Element
 ) -> None:
+    """The game can take the DLC's entry for ours, which is harmless in the same category only."""
     file = entry.attrib["modulefile"].lower()
     twins = [module for module in dlc_modules if module["modulefile"].lower() == file]
     assert [(twin["category"], twin.get("sold")) for twin in twins] == [("misc", "false")]
 
 
 def test_identifiers_are_not_used_by_the_dlc(dlc_modules: list[dict[str, str]]) -> None:
+    """Two entries with one identifier would replace each other."""
     theirs = {module["identifier"].lower() for module in dlc_modules}
     assert theirs.isdisjoint(entry.attrib["identifier"] for entry in ENTRIES)
 
 
 def test_technologies_and_materials_exist_and_storage_is_open_from_the_start(game: Path) -> None:
+    """The storage modules need no research, and the clown and husk ones start locked."""
     technologies = {
-        element.get("identifier"): element.get("unlockedbydefault")
+        technology["identifier"]: technology.get("unlockedbydefault", "false")
         for root in loaded_by_the_dlc(game, "Technology")
-        for element in root.iter("Technology")
+        for technology in map(lowered, root.iter("Technology"))
     }
     items = {
         element.get("identifier")
@@ -242,28 +277,30 @@ def test_technologies_and_materials_exist_and_storage_is_open_from_the_start(gam
     assert "constructionmaterials" in items
     assert {technology: technologies[technology] for technology, _ in NEEDS.values()} == {
         "outpostessentials": "true",
-        "clowndecoration": None,
-        "huskdecoration": None,
+        "clowndecoration": "false",
+        "huskdecoration": "false",
     }
+    assert "dwellerfacilities" in technologies  # the clown and husk unlocks need it too
 
 
 @pytest.mark.parametrize(("kind", "faction"), [("clown", "clowns"), ("husk", "huskcult")])
 def test_dlc_grants_the_technology_at_40_reputation(game: Path, kind: str, faction: str) -> None:
     """Without its event a module could never be unlocked: the technology is not in the tree."""
     technology = NEEDS[kind][0]
-    event = f"ScriptedEvent[@identifier='{technology}_unlock']"
-    grant = (
-        f".//{event}/CheckDataAction[@identifier='{technology}_unlocked'][@condition='eq false']"
-        "/Success/CheckReputationAction[@targettype='faction']"
-        f"[@identifier='{faction}'][@condition='gte 40']"
-        "/Success/CheckTechnologyAction[@TechnologyIdentifier='dwellerfacilities']"
-        f"/Success/UnlockTechnologyAction[@TechnologyIdentifier='{technology}']"
-    )
+    name = f"ScriptedEvent[@identifier='{technology}_unlock']"
+    roots = list(loaded_by_the_dlc(game, "RandomEvents"))
+    events = [event for root in roots for event in root.iterfind(f".//{name}") if len(event)]
+    expected = UNLOCK.format(technology=technology, faction=faction, icon=f"{kind}s")
+    assert [steps(ET.tostring(event, "unicode")) for event in events] == [steps(expected)]
+    grants = [
+        lowered(action)["technologyidentifier"].lower()
+        for root in roots
+        for action in root.iter("UnlockTechnologyAction")
+    ]
+    assert grants.count(technology) == 1
     # Owned outposts stay below difficulty 80, so this range covers every one of them.
     start = (
         "./EventSet[@minleveldifficulty='0'][@maxleveldifficulty='80'][@selectalways='true']"
-        f"/EventSet[@locationtype='playeroutpost']/{event}"
+        f"/EventSet[@locationtype='playeroutpost']/{name}"
     )
-    roots = list(loaded_by_the_dlc(game, "RandomEvents"))
-    assert sum(len(root.findall(grant)) for root in roots) == 1
     assert sum(len(root.findall(start)) for root in roots) == 1

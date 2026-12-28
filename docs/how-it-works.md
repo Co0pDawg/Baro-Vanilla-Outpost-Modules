@@ -34,7 +34,9 @@ nightclub, the bathhouse and every other `misc` module too.
 A module under construction is saved by its entry's identifier. A finished one
 is saved by the file's internal name plus the category. (Both were read from a
 copy of a real save.) Renaming a published identifier would lose every module
-that is under construction with it. `MODULES` in `tests/test_mod.py` pins each
+that is under construction with it: the game logs "Failed to place a pending
+outpost module", builds nothing, and the next save drops the identifier. The same
+happens when the mod is removed. `MODULES` in `tests/test_mod.py` pins each
 identifier to its file.
 
 ## Unlocks
@@ -70,10 +72,11 @@ harder. There is no way back from them (`CampaignMode.GetAvailableTransition`),
 and the ending resets the difficulties and the visited list
 (`CampaignMode.EndCampaign`).
 
-In the build menu, a locked module of ours looks like any other. Clicking it
-opens the Research tab, but these two technologies are not in the tree there.
-The menu's search box compares the text with the module file's display name, not
-with the entry's name (`OutpostBuilderUI.FilterModuleList`).
+In the build menu, a locked module of ours looks like any other: a red button
+that names the missing technology covers it. The button opens the Research tab,
+but these two technologies are not in the tree there. The menu's search box
+compares the text with the module file's display name, not with the entry's name
+(`OutpostBuilderUI.FilterModuleList`).
 
 A granted technology stays. The game only takes back technologies that have a
 metadata requirement, or that build on one that has
@@ -96,14 +99,14 @@ nearest 50.
 
 Nobody may make money by building a module and stripping it. In an owned
 outpost a player can take off the circuit parts, pull the wires and sell all of
-it, together with the loose items. The last column is what that brings at 33% of
-the base price: the 30% store rate plus up to a tenth of that for reputation.
-Every price is higher. Stores also vary their prices by up to 5%, and research
-stations pay a quarter more for circuit parts. Both together can beat the price
-alone for clown06 and husk01 to husk03. But every module also takes Construction
-Materials with a base price of 1000 each, so stripping one is always a loss.
-Pieces the file marks as non-interactable, such as every light component, cannot
-be taken.
+it, together with the loose items (a guitar in clown01 and a clown mask in the
+trash can of clown06). The last column is what that brings at 33% of the base
+price: the 30% store rate plus up to a tenth of that for reputation. Every price
+is higher. Stores also vary their prices by up to 5%, and research stations pay a
+quarter more for circuit parts. Both together can beat the price alone for
+clown06 and husk01 to husk03. But every module also takes Construction Materials
+with a base price of 1000 each, so stripping one is always a loss. Pieces the
+file marks as non-interactable, such as every light component, cannot be taken.
 
 Vending machines are the one piece that earns something: the DLC gives each one
 in an owned outpost 0.1 wealth per world step (`_extension_vendingmachinewealth`
@@ -135,8 +138,8 @@ marked as already spawned, so the cabinets get none of the base game's loot. The
 outpost's own stock is another matter. When a level with the outpost starts, the
 DLC turns goods that its dwellers made into items and puts them in containers
 that fit (`ItemResource.SetItemsToMatchResources`). The cabinets of these modules
-are tagged `locker`, and the storage ones also `foodcontainer`, so they can be
-among them.
+are tagged `locker`, and the large one in each storage module also
+`foodcontainer`, so they can be among them.
 
 The player can detach circuit parts and sell items there. In the save with the
 test build, the pieces that came with a module had no `detachable` tag, and the

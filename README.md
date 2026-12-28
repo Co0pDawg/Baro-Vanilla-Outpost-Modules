@@ -60,28 +60,32 @@ both, a message appears and the modules open. The message only talks about the
 decoration catalogue. If you get the last of the two during a visit, leave and
 come back, or save and load.
 
-Until then the build menu says that a module needs "Clown decoration (40+
-reputation)" or "Husk decoration (40+ reputation)". Clicking such a module
-opens the Research tab, but there is nothing to research for it. Once the
-modules are open they stay open, even if your reputation drops.
+Until then a red text covers each of these modules in the build menu: "Research
+required", and below it "Clown decoration (40+ reputation)" or "Husk decoration
+(40+ reputation)". Clicking the text opens the Research tab, but there is
+nothing to research for it. Once the modules are open they stay open, even if
+your reputation drops.
 
 You can build as many of each as you like, up to the game's own limit of 30
 modules in one outpost.
 
 ## Good to know
 
-- Cabinets and shelves are built empty. When you come back to your outpost, the
-  game may put some of the outpost's own food and goods into them, as it does
-  with other cabinets there.
-- The secure cabinet in the storage modules opens with the ID card of an outpost
-  manager or a security officer. If your outpost has an admin module, any ID
-  card usually opens it.
+- The cabinets and crate shelves are built empty. When you come back to your
+  outpost, the game may put some of the outpost's own food and goods into them,
+  as it does with other cabinets there.
+- The secure cabinet in the storage modules asks for the ID card of an outpost's
+  manager or security guard. An ordinary crew card does not count, not even a
+  security officer's. But if your outpost has an admin module, any ID card
+  usually opens the cabinet.
 - The furniture is part of the module, so the catalogues cannot pick it up
   again.
-- You can use the cabinets, the shelves, the chairs, the jukeboxes, the vending
-  machines, the guitar, and one of the two bunk beds in Clown Module 1. Most of
-  the rest is scenery, such as the planters, the washing machine, the masks, the
-  instruments on the stages, the wheelchair and the other bunks.
+- You can use the cabinets, the crate shelves, the chairs, the jukeboxes, the
+  vending machines, the guitar, and one of the two bunk beds in Clown Module 1.
+  Most of the rest is scenery, such as the planters, the washing machine, the
+  masks in Clown Modules 1 and 2, the instruments on the stages, the wheelchair
+  and the other bunks.
+- The trash can in Clown Module 6 holds a clown mask that you can take and wear.
 - The vending machines add a little to your outpost's wealth, as they do in
   every outpost you own.
 - No clowns or cultists come with the modules. Only your own dwellers live in
