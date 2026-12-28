@@ -62,7 +62,18 @@ owned outpost starts, until it has granted its technology:
 
 So reputation that is gained during a visit counts from the next level start.
 The event set that holds both events covers level difficulty 0 to 80
-(`dlcoutpostevents.allowhighintensity` in `Content/Events/EventSets.xml`).
+(`dlcoutpostevents.allowhighintensity` in `Content/Events/EventSets.xml`). That
+covers every owned outpost. An owned outpost takes on the highest difficulty
+visited so far (`OutpostBuilder.CalculateArtificialLevelDifficulty`), and normal
+areas stop at 79.9 (`Biome.AdjustedMaxDifficulty`). Only the end locations are
+harder. There is no way back from them (`CampaignMode.GetAvailableTransition`),
+and the ending resets the difficulties and the visited list
+(`CampaignMode.EndCampaign`).
+
+In the build menu, a locked module of ours looks like any other. Clicking it
+opens the Research tab, but these two technologies are not in the tree there.
+The menu's search box compares the text with the module file's display name, not
+with the entry's name (`OutpostBuilderUI.FilterModuleList`).
 
 A granted technology stays. The game only takes back technologies that have a
 metadata requirement, or that build on one that has
@@ -83,15 +94,22 @@ nearest 50.
 - Display pieces count like any other, also the two weapon holders in
   `ClownDistrict_Module_02`, which are locked in the file and cannot be opened.
 
-A module must also never pay for itself. In an owned outpost a player can take
-off the circuit parts, pull the wires and sell all of it, together with the
-loose items. The last column is what that brings at the best normal rate, 33% of
-the base price (the 30% store rate plus up to a tenth of that for reputation).
-Every price is higher. Research stations pay a quarter more for circuit parts,
-which can beat the price alone for clown06 and husk01 to husk03, but every
-module also takes Construction Materials with a base price of 1000 each, so
-stripping one is always a loss. Pieces the file marks as non-interactable, such
-as every light component, cannot be taken.
+Nobody may make money by building a module and stripping it. In an owned
+outpost a player can take off the circuit parts, pull the wires and sell all of
+it, together with the loose items. The last column is what that brings at 33% of
+the base price: the 30% store rate plus up to a tenth of that for reputation.
+Every price is higher. Stores also vary their prices by up to 5%, and research
+stations pay a quarter more for circuit parts. Both together can beat the price
+alone for clown06 and husk01 to husk03. But every module also takes Construction
+Materials with a base price of 1000 each, so stripping one is always a loss.
+Pieces the file marks as non-interactable, such as every light component, cannot
+be taken.
+
+Vending machines are the one piece that earns something: the DLC gives each one
+in an owned outpost 0.1 wealth per world step (`_extension_vendingmachinewealth`
+in `Content/Items/Extensions/ItemExtensions.xml`). clown02 has two machines, and
+clown03, clown05 and clown06 have one each. No catalogue sells them, so the price
+does not count them.
 
 | key | furniture | 300 + furniture | price | parts sell for |
 |---|---:|---:|---:|---:|
@@ -113,20 +131,32 @@ as every light component, cannot be taken.
 ## What the game does with a built module
 
 `OutpostBuilder.LoadOutpost` loads an owned outpost with its initial supplies
-marked as already spawned, so cabinets never fill by themselves. It lets the
-player detach circuit parts and sell items there. In the save with the test
-build, the pieces that came with a module had no `detachable` tag, and the
+marked as already spawned, so the cabinets get none of the base game's loot. The
+outpost's own stock is another matter. When a level with the outpost starts, the
+DLC turns goods that its dwellers made into items and puts them in containers
+that fit (`ItemResource.SetItemsToMatchResources`). The cabinets of these modules
+are tagged `locker`, and the storage ones also `foodcontainer`, so they can be
+among them.
+
+The player can detach circuit parts and sell items there. In the save with the
+test build, the pieces that came with a module had no `detachable` tag, and the
 catalogues only pick up pieces with that tag.
 
 On each load of an owned outpost the base game also replaces staff-only card
 requirements with "any ID card"
 (`OutpostGenerator.SetDevicesPlayerTeamInteractable`). It does so for the card
-types on the outpost's spawn points, plus the general NPC card. Only the storage
-files have such locks. Their inner door asks for the NPC card, so it always
-changes. Their secure cabinet asks for the card of the outpost manager or of
-security. The DLC's four admin modules and the base game's (except those of
-abandoned outposts) have a manager's spawn point, so the cabinet changes in an
-outpost with an admin module. The save with the test build shows both changes.
+types on the outpost's spawn points, for the general NPC card, and for the tags
+of every ID card that lies in the outpost when it loads
+(`Submarine.IDCardTagsOriginallyInSub`). Only the storage files have such locks.
+Their inner door asks for the NPC card, so it always changes. Their secure
+cabinet asks for the card of the outpost manager or of security, and changes when
+the outpost has a spawn point for one of the two, or such a card lying in it. The
+DLC's four admin modules and the base game's normal ones have a manager's spawn
+point. The admin modules of abandoned outposts (`Admin_A1` to `Admin_A3`) have
+none, but such an outpost also gets a crew module (`Crew_A1` to `Crew_A3`) with a
+security spawn point. So the cabinet stays locked for other cards only in unusual
+outposts. The save with the test build shows both changes, in an outpost with a
+normal admin module.
 
 The clown and husk files have spawn points for their usual residents. An owned
 outpost spawns only the dwellers in its own list
@@ -136,12 +166,15 @@ Only cancelling a module that is still under construction refunds it
 (`OutpostBuilder.TryRemovePendingModule`).
 
 The one real bed is `opdeco_bunks1` in `ClownDistrict_Module_01`. The
-`opdeco_bunks2` pieces in the other files are structures without a function.
+`opdeco_bunks2` pieces, one of them in the same file, are structures without a
+function. Many other pieces are marked non-interactable in the files and are only
+scenery, such as the garden planters, the washing machine and the wheelchair.
 
 ## After a game or DLC update
 
 1. Run the tests with `VOM_GAME` set to the updated game and fix what fails.
 2. Set `gameversion` in `VanillaOutpostModules/filelist.xml` to the new version.
+   A test compares it with the installed game.
 3. If a module's file changed, check its row in the README table, its
    description and its price against the rule above. The tests compare the
    doorways, not the furniture.

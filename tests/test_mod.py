@@ -39,15 +39,22 @@ MODULES = {
     "husk03": "Husk_G1",
     "husk04": "Husk_G2",
 }
-RESEARCH = {
-    "storage": "outpostessentials",
-    "clown": "clowndecoration",
-    "husk": "huskdecoration",
+# The technology and the number of Construction Materials that each kind of module needs.
+NEEDS = {
+    "storage": ("outpostessentials", "1"),
+    "clown": ("clowndecoration", "2"),
+    "husk": ("huskdecoration", "2"),
 }
-ENTRIES = list(ET.parse(MOD / "Map/VanillaModulePrefabs.xml").getroot())
-TEXTS = list(ET.parse(MOD / "Texts/English.xml").getroot())
+PREFABS = ET.parse(MOD / "Map/VanillaModulePrefabs.xml").getroot()
+ENTRIES = list(PREFABS)
+TEXTS = ET.parse(MOD / "Texts/English.xml").getroot()
 
 each_entry = pytest.mark.parametrize("entry", ENTRIES, ids=lambda entry: entry.get("identifier"))
+
+
+def key_of(entry: ET.Element) -> str:
+    """Return an entry's key in MODULES, such as storage01."""
+    return entry.attrib["identifier"].removeprefix(f"{PREFIX}_")
 
 
 def text_of(tag: str) -> str:
@@ -75,19 +82,29 @@ def test_mod_ships_only_its_own_three_files() -> None:
     assert files == ["Map/VanillaModulePrefabs.xml", "Texts/English.xml", "filelist.xml"]
 
 
-def test_filelist_loads_both_files_and_requires_the_dlc() -> None:
-    parts = list(ET.parse(MOD / "filelist.xml").getroot())
-    dependencies = [part for part in parts if part.tag == "Dependency"]
-    assert [(part.tag, part.get("file")) for part in parts if part.tag != "Dependency"] == [
-        ("PurchasableOutpostModules", "%ModDir%/Map/VanillaModulePrefabs.xml"),
-        ("Text", "%ModDir%/Texts/English.xml"),
+def test_filelist_loads_both_files_and_requires_the_dlc_below_it() -> None:
+    package = ET.parse(MOD / "filelist.xml").getroot()
+    versions = {name: package.attrib.pop(name) for name in ("modversion", "gameversion")}
+    assert all(re.fullmatch(r"\d+(\.\d+){2,3}", version) for version in versions.values())
+    # Publishing adds a steamworkshopid. Pin it here then: a wrong one would update another mod.
+    assert package.attrib == {"name": "Vanilla Outpost Modules", "corepackage": "false"}
+    dependency = {
+        "identifier": "homeandharbor",
+        "names": "",
+        "ids": "",
+        "SteamAppIds": "3714450",
+        "isoptional": "False",
+        "order": "Above",
+    }
+    assert [(part.tag, part.attrib) for part in package] == [
+        ("Dependency", dependency),
+        ("PurchasableOutpostModules", {"file": "%ModDir%/Map/VanillaModulePrefabs.xml"}),
+        ("Text", {"file": "%ModDir%/Texts/English.xml"}),
     ]
-    assert len(dependencies) == 1
-    assert dependencies[0].get("SteamAppIds") == "3714450"
-    assert dependencies[0].get("isoptional") == "False"
 
 
 def test_every_module_has_one_entry_with_its_fixed_identifier() -> None:
+    assert PREFABS.tag == "PurchasableOutpostModules"
     assert [(entry.get("identifier"), entry.get("modulefile")) for entry in ENTRIES] == [
         (f"{PREFIX}_{key}", f"{OUTPOSTS}/{name}.sub") for key, name in MODULES.items()
     ]
@@ -95,26 +112,40 @@ def test_every_module_has_one_entry_with_its_fixed_identifier() -> None:
 
 @each_entry
 def test_entry_has_the_agreed_shape(entry: ET.Element) -> None:
-    key = entry.attrib["identifier"].removeprefix(f"{PREFIX}_")
-    price = int(entry.attrib["price"])
+    key = key_of(entry)
+    technology, materials = NEEDS[key[:-2]]
+    assert entry.tag == "PurchasableOutpostModule"
     assert entry.attrib == {
         "identifier": f"{PREFIX}_{key}",
         "name": f"{PREFIX}.{key}.name",
         "description": f"{PREFIX}.{key}.description",
         "category": "misc",
         "TimeStepsToBuild": "1",
-        "modulefile": entry.get("modulefile"),
-        "price": str(price),
+        "modulefile": f"{OUTPOSTS}/{MODULES[key]}.sub",
+        "price": entry.get("price"),  # checked against the documented rule below
     }
-    assert price > 0
-    assert price % 50 == 0
     assert [(child.tag, child.attrib) for child in entry] == [
-        ("ResourceCost", {"item": "constructionmaterials", "amount": entry[0].get("amount")}),
-        ("RequiredResearch", {"identifier": RESEARCH[key[:-2]]}),
+        ("ResourceCost", {"item": "constructionmaterials", "amount": materials}),
+        ("RequiredResearch", {"identifier": technology}),
     ]
 
 
-def test_texts_are_exactly_the_ones_the_entries_use() -> None:
+def test_prices_follow_the_documented_rule() -> None:
+    """Every price is 300 plus the furniture, rounded to 50, and above what the parts sell for."""
+    docs = (ROOT / "docs/how-it-works.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| ([a-z]+\d\d) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$", docs, re.M)
+    assert [(row[0], row[3]) for row in rows] == [
+        (key_of(entry), entry.get("price")) for entry in ENTRIES
+    ]
+    for furniture, total, price, parts in ([int(cell) for cell in row[1:]] for row in rows):
+        assert total == 300 + furniture
+        assert price % 50 == 0
+        assert abs(price - total) <= 25
+        assert price > parts
+
+
+def test_texts_are_english_and_exactly_the_ones_the_entries_use() -> None:
+    assert TEXTS.get("language") == "English"
     used = [entry.attrib[kind] for entry in ENTRIES for kind in ("name", "description")]
     assert [element.tag for element in TEXTS] == used
     assert all((element.text or "").strip() for element in TEXTS)
@@ -149,19 +180,24 @@ def game() -> Path:
     return path
 
 
+def loaded_by_the_dlc(game: Path, kind: str) -> Iterator[ET.Element]:
+    """Yield the root of every file of one content type that the DLC's file list loads."""
+    for part in ET.parse(game / DLC / "filelist.xml").getroot().iter(kind):
+        yield ET.parse(game / DLC / part.attrib["file"].removeprefix("%ModDir%/")).getroot()
+
+
 @pytest.fixture(scope="session")
 def dlc_modules(game: Path) -> list[dict[str, str]]:
     """Return the attributes of every module entry in the DLC's own list."""
-    listed = ET.parse(game / DLC / OUTPOSTS / "OutpostModulePrefabs.xml").getroot()
-    return [lowered(entry) for entry in listed]
+    lists = loaded_by_the_dlc(game, "PurchasableOutpostModules")
+    return [lowered(entry) for listed in lists for entry in listed]
 
 
-def elements_with_identifier(folder: Path) -> Iterator[tuple[str, str]]:
-    """Yield the tag and identifier of every element that has one, in all XML files of a folder."""
-    for path in folder.rglob("*.xml"):
-        for element in ET.parse(path).iter():
-            if "identifier" in element.attrib:
-                yield element.tag, element.attrib["identifier"]
+def test_gameversion_is_the_installed_one(game: Path) -> None:
+    """A game update fails here until the steps in docs/how-it-works.md are done."""
+    ours = ET.parse(MOD / "filelist.xml").getroot()
+    installed = ET.parse(game / "Content/ContentPackages/Vanilla.xml").getroot()
+    assert ours.get("gameversion") == installed.get("gameversion")
 
 
 @each_entry
@@ -192,30 +228,42 @@ def test_identifiers_are_not_used_by_the_dlc(dlc_modules: list[dict[str, str]]) 
     assert theirs.isdisjoint(entry.attrib["identifier"] for entry in ENTRIES)
 
 
-def test_research_and_materials_exist_in_the_game(game: Path) -> None:
-    research = set(elements_with_identifier(game / DLC / "Content/Research"))
-    items = set(elements_with_identifier(game / DLC / "Content/Items"))
-    needed_research = {("Technology", entry[1].attrib["identifier"]) for entry in ENTRIES}
-    needed_items = {("Item", entry[0].attrib["item"]) for entry in ENTRIES}
-    assert needed_research <= research
-    assert needed_items <= items
+def test_technologies_and_materials_exist_and_storage_is_open_from_the_start(game: Path) -> None:
+    technologies = {
+        element.get("identifier"): element.get("unlockedbydefault")
+        for root in loaded_by_the_dlc(game, "Technology")
+        for element in root.iter("Technology")
+    }
+    items = {
+        element.get("identifier")
+        for root in loaded_by_the_dlc(game, "Item")
+        for element in root.iter("Item")
+    }
+    assert "constructionmaterials" in items
+    assert {technology: technologies[technology] for technology, _ in NEEDS.values()} == {
+        "outpostessentials": "true",
+        "clowndecoration": None,
+        "huskdecoration": None,
+    }
 
 
 @pytest.mark.parametrize(("kind", "faction"), [("clown", "clowns"), ("husk", "huskcult")])
 def test_dlc_grants_the_technology_at_40_reputation(game: Path, kind: str, faction: str) -> None:
     """Without its event a module could never be unlocked: the technology is not in the tree."""
-    technology = RESEARCH[kind]
-    events = ET.parse(game / DLC / "Content/Events/OutpostOwnerEvents.xml").getroot()
-    granted = events.findall(
-        f".//ScriptedEvent[@identifier='{technology}_unlock']"
-        f"//CheckReputationAction[@identifier='{faction}'][@condition='gte 40']"
-        "//CheckTechnologyAction[@TechnologyIdentifier='dwellerfacilities']"
-        f"//UnlockTechnologyAction[@TechnologyIdentifier='{technology}']"
+    technology = NEEDS[kind][0]
+    event = f"ScriptedEvent[@identifier='{technology}_unlock']"
+    grant = (
+        f".//{event}/CheckDataAction[@identifier='{technology}_unlocked'][@condition='eq false']"
+        "/Success/CheckReputationAction[@targettype='faction']"
+        f"[@identifier='{faction}'][@condition='gte 40']"
+        "/Success/CheckTechnologyAction[@TechnologyIdentifier='dwellerfacilities']"
+        f"/Success/UnlockTechnologyAction[@TechnologyIdentifier='{technology}']"
     )
-    sets = ET.parse(game / DLC / "Content/Events/EventSets.xml").getroot()
-    started = sets.findall(
-        ".//EventSet[@locationtype='playeroutpost']"
-        f"/ScriptedEvent[@identifier='{technology}_unlock']"
+    # Owned outposts stay below difficulty 80, so this range covers every one of them.
+    start = (
+        "./EventSet[@minleveldifficulty='0'][@maxleveldifficulty='80'][@selectalways='true']"
+        f"/EventSet[@locationtype='playeroutpost']/{event}"
     )
-    assert len(granted) == 1
-    assert len(started) == 1
+    roots = list(loaded_by_the_dlc(game, "RandomEvents"))
+    assert sum(len(root.findall(grant)) for root in roots) == 1
+    assert sum(len(root.findall(start)) for root in roots) == 1
