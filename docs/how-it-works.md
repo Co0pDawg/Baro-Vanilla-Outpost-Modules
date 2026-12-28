@@ -105,6 +105,16 @@ player detach circuit parts and sell items there. In the save with the test
 build, the pieces that came with a module had no `detachable` tag, and the
 catalogues only pick up pieces with that tag.
 
+On each load of an owned outpost the base game also replaces staff-only card
+requirements with "any ID card"
+(`OutpostGenerator.SetDevicesPlayerTeamInteractable`). It does so for the card
+types on the outpost's spawn points, plus the general NPC card. Only the storage
+files have such locks. Their inner door asks for the NPC card, so it always
+changes. Their secure cabinet asks for the card of the outpost manager or of
+security. The DLC's four admin modules and the base game's (except those of
+abandoned outposts) have a manager's spawn point, so the cabinet changes in an
+outpost with an admin module. The save with the test build shows both changes.
+
 The clown and husk files have spawn points for their usual residents. An owned
 outpost spawns only the dwellers in its own list
 (`OutpostDwellerManager.SpawnNPCs`), so those points are just places to stand.

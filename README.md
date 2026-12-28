@@ -51,6 +51,8 @@ modules in one outpost.
 ## Good to know
 
 - Cabinets and shelves are built empty and stay empty until you fill them.
+- The secure cabinet in the storage modules opens with any ID card if your
+  outpost has an admin module. Without one it stays locked.
 - The furniture is part of the module, so the catalogues cannot pick it up
   again.
 - The bunk bed in Clown Module 1 is a real one. The bunks in the other clown
