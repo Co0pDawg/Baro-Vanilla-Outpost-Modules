@@ -60,11 +60,11 @@ both, a message appears and the modules open. The message only talks about the
 decoration catalogue. If you get the last of the two during a visit, leave and
 come back, or save and load.
 
-Until then a red text covers each of these modules in the build menu: "Research
-required", and below it "Clown decoration (40+ reputation)" or "Husk decoration
-(40+ reputation)". Clicking the text opens the Research tab, but there is
-nothing to research for it. Once the modules are open they stay open, even if
-your reputation drops.
+Until then a dark panel hides the name and the price of each of these modules in
+the build menu. Its red text says "Research required" and "Clown decoration (40+
+reputation)" or "Husk decoration (40+ reputation)". Clicking the text opens the
+Research tab, but there is nothing to research for it. Once the modules are open
+they stay open, even if your reputation drops.
 
 You can build as many of each as you like, up to the game's own limit of 30
 modules in one outpost.

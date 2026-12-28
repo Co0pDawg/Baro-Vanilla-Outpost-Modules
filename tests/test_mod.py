@@ -298,9 +298,19 @@ def test_dlc_grants_the_technology_at_40_reputation(game: Path, kind: str, facti
         for action in root.iter("UnlockTechnologyAction")
     ]
     assert grants.count(technology) == 1
-    # Owned outposts stay below difficulty 80, so this range covers every one of them.
-    start = (
+    # This set starts all its events in every owned outpost: those stay below difficulty 80.
+    outer = (
         "./EventSet[@minleveldifficulty='0'][@maxleveldifficulty='80'][@selectalways='true']"
-        f"/EventSet[@locationtype='playeroutpost']/{name}"
+        "[@allowatstart='true'][@chooserandom='false']"
     )
-    assert sum(len(root.findall(start)) for root in roots) == 1
+    started = [
+        (inner.attrib, event.attrib)
+        for root in roots
+        for inner in root.iterfind(f"{outer}/EventSet")
+        for event in inner.iterfind(name)
+    ]
+    owned = {
+        "identifier": "outpostevents.dlc.playerownedoutpost.triggeralways",
+        "locationtype": "playeroutpost",
+    }
+    assert started == [(owned, {"identifier": f"{technology}_unlock"})]

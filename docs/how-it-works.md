@@ -72,10 +72,11 @@ harder. There is no way back from them (`CampaignMode.GetAvailableTransition`),
 and the ending resets the difficulties and the visited list
 (`CampaignMode.EndCampaign`).
 
-In the build menu, a locked module of ours looks like any other: a red button
-that names the missing technology covers it. The button opens the Research tab,
-but these two technologies are not in the tree there. The menu's search box
-compares the text with the module file's display name, not with the entry's name
+In the build menu, a locked module of ours looks like any other: a dark panel
+hides its name and price, and a red button on it names the missing technology
+(`OutpostBuilderUI.CreateModuleElement`). The button opens the Research tab, but
+these two technologies are not in the tree there. The menu's search box compares
+the text with the module file's display name, not with the entry's name
 (`OutpostBuilderUI.FilterModuleList`).
 
 A granted technology stays. The game only takes back technologies that have a
