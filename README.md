@@ -9,8 +9,8 @@ The modules are the base game's own files, unchanged. This mod does not
 contain them, only the entries that let you buy them. It is XML only: there is
 no Lua and no code that runs in the game.
 
-**Status:** this version has not been run in the game yet. What this page says
-about the modules was read from the game's files and code. See
+**Status:** the build menu has been checked in the game. Most of what this page
+says about the finished modules was read from the game's files and code. See
 [What has been tested](#what-has-been-tested).
 
 **Needs the Home & Harbor DLC.** The outpost build menu is part of the DLC, so
@@ -108,11 +108,13 @@ the save names the base game's own file. This has not been tested in game yet.
 
 ## What has been tested
 
-This version has not been run in the game yet. Storage Module 3 and Clown
-Module 5 were built in a campaign with an earlier test mod that had the same
-kind of entries. The other twelve modules, the reputation unlocks, using this
-mod together with Furnished Outpost Modules, multiplayer and removing the mod
-have not been tested in game.
+In the game, with this version: the modules are in the build menu with their
+different prices and sizes, and reputation takes effect there.
+
+Storage Module 3 and Clown Module 5 were built in a campaign with an earlier
+test mod that had the same kind of entries. There is no record yet of the
+other twelve modules being built. Joining these modules to ones from Furnished
+Outpost Modules, multiplayer and removing the mod have not been tested in game.
 
 ## Development
 
