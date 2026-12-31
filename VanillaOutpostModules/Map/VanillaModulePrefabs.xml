@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PurchasableOutpostModules>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_storage01" name="vanillaoutpostmodules.storage01.name" description="vanillaoutpostmodules.storage01.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/StorageModule_01.sub" price="900">
+    <ResourceCost item="constructionmaterials" amount="1" />
+    <RequiredResearch identifier="outpostessentials" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_storage02" name="vanillaoutpostmodules.storage02.name" description="vanillaoutpostmodules.storage02.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/StorageModule_02.sub" price="900">
+    <ResourceCost item="constructionmaterials" amount="1" />
+    <RequiredResearch identifier="outpostessentials" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_storage03" name="vanillaoutpostmodules.storage03.name" description="vanillaoutpostmodules.storage03.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/StorageModule_03.sub" price="950">
+    <ResourceCost item="constructionmaterials" amount="1" />
+    <RequiredResearch identifier="outpostessentials" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_storage04" name="vanillaoutpostmodules.storage04.name" description="vanillaoutpostmodules.storage04.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/StorageModule_04.sub" price="900">
+    <ResourceCost item="constructionmaterials" amount="1" />
+    <RequiredResearch identifier="outpostessentials" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_clown01" name="vanillaoutpostmodules.clown01.name" description="vanillaoutpostmodules.clown01.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/ClownDistrict_Module_01.sub" price="1200">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="clowndecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_clown02" name="vanillaoutpostmodules.clown02.name" description="vanillaoutpostmodules.clown02.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/ClownDistrict_Module_02.sub" price="950">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="clowndecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_clown03" name="vanillaoutpostmodules.clown03.name" description="vanillaoutpostmodules.clown03.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/Clown_G1.sub" price="850">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="clowndecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_clown04" name="vanillaoutpostmodules.clown04.name" description="vanillaoutpostmodules.clown04.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/Clown_G2.sub" price="650">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="clowndecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_clown05" name="vanillaoutpostmodules.clown05.name" description="vanillaoutpostmodules.clown05.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/Clown_G3.sub" price="800">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="clowndecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_clown06" name="vanillaoutpostmodules.clown06.name" description="vanillaoutpostmodules.clown06.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/Clown_G4.sub" price="700">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="clowndecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_husk01" name="vanillaoutpostmodules.husk01.name" description="vanillaoutpostmodules.husk01.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/HuskDistrict_Module_01.sub" price="700">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="huskdecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_husk02" name="vanillaoutpostmodules.husk02.name" description="vanillaoutpostmodules.husk02.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/HuskDistrict_Module_02.sub" price="750">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="huskdecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_husk03" name="vanillaoutpostmodules.husk03.name" description="vanillaoutpostmodules.husk03.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/Husk_G1.sub" price="850">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="huskdecoration" />
+  </PurchasableOutpostModule>
+  <PurchasableOutpostModule identifier="vanillaoutpostmodules_husk04" name="vanillaoutpostmodules.husk04.name" description="vanillaoutpostmodules.husk04.description" category="misc" TimeStepsToBuild="1" modulefile="Content/Map/Outposts/Husk_G2.sub" price="900">
+    <ResourceCost item="constructionmaterials" amount="2" />
+    <RequiredResearch identifier="huskdecoration" />
+  </PurchasableOutpostModule>
+</PurchasableOutpostModules>
